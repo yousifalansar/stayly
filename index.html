@@ -1,0 +1,460 @@
+<title>Stayly</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Concept: a calm, high-contrast booking flow. Teal ink on cool paper, price and cancellation always in view. */
+:root{
+  --bg:#F4F7F7;--surface:#FFFFFF;--surface-2:#EAF1F1;--ink:#10282E;--muted:#4C646A;--line:#D3DFE0;
+  --accent:#0B6E78;--accent-ink:#FFFFFF;--accent-soft:#D9EEF0;
+  --good:#17703F;--good-soft:#DDF1E4;--warn:#8A4B00;--warn-soft:#FBEBCF;--err:#B3261E;
+  --shadow:0 1px 2px rgba(16,40,46,.08),0 6px 18px rgba(16,40,46,.06);
+  --head:'Space Grotesk','Inter',system-ui,sans-serif;--body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C171A;--surface:#13242A;--surface-2:#1A2F36;--ink:#E7F1F2;--muted:#9DB5BA;--line:#27434B;
+  --accent:#5CC6CF;--accent-ink:#06262A;--accent-soft:#17383E;
+  --good:#6FD39A;--good-soft:#16352A;--warn:#F1B866;--warn-soft:#3A2B12;--err:#FF8A80;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C171A;--surface:#13242A;--surface-2:#1A2F36;--ink:#E7F1F2;--muted:#9DB5BA;--line:#27434B;
+  --accent:#5CC6CF;--accent-ink:#06262A;--accent-soft:#17383E;
+  --good:#6FD39A;--good-soft:#16352A;--warn:#F1B866;--warn-soft:#3A2B12;--err:#FF8A80;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);margin:0}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,4.5vw,2.8rem);font-weight:700}
+h2{font-size:1.35rem;font-weight:600}
+h3{font-size:1.1rem;font-weight:600}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1160px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.muted{color:var(--muted)}
+.err{color:var(--err);font-size:.9rem;min-height:1.3em}
+header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.35rem var(--head);background:none;border:0;cursor:pointer;color:var(--ink);padding:0}
+.brand svg{width:30px;height:30px}
+nav.util{display:flex;gap:6px}
+.link{background:none;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:500}
+.link:hover{background:var(--surface-2)}
+#steps{padding-top:20px}
+#steps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#steps li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.9rem;color:var(--muted);position:relative;text-align:center}
+#steps li::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:2px;background:var(--line);z-index:0}
+#steps li:first-child::before{display:none}
+#steps li.done::before,#steps li.now::before{background:var(--accent)}
+.dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);font-weight:600;position:relative;z-index:1}
+.dot svg{width:16px;height:16px}
+#steps li.now{color:var(--ink);font-weight:600}
+#steps li.now .dot{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#steps li.done .dot{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+main{padding-block:28px 56px;min-height:60vh}
+main:focus{outline:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:600;padding:12px 20px;cursor:pointer;min-height:46px;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.back{background:none;border:0;color:var(--accent);font-weight:600;cursor:pointer;padding:6px 0;margin-bottom:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:.85rem;font-weight:600}
+.badge.good{background:var(--good-soft);color:var(--good)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge svg{width:14px;height:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--surface-2);border-radius:6px;padding:2px 9px;font-size:.85rem;color:var(--muted)}
+.score{display:inline-grid;place-items:center;min-width:44px;height:36px;border-radius:8px 8px 8px 2px;background:var(--accent);color:var(--accent-ink);font:700 1rem var(--head)}
+.stars{color:var(--warn);letter-spacing:1px;font-size:.95rem}
+/* home */
+.hero{padding-block:12px 28px;display:grid;gap:12px}
+.hero p.lead{font-size:1.1rem;color:var(--muted);max-width:60ch}
+.search{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr auto;gap:12px;padding:18px;align-items:end;margin-top:12px}
+.f{display:grid;gap:4px;position:relative;min-width:0}
+.f>span,legend{font-size:.85rem;font-weight:600;color:var(--muted)}
+.f input,.gbtn,select,textarea,.field input{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;min-height:46px}
+.gbtn{text-align:left;cursor:pointer}
+.search .err{grid-column:1/-1}
+.gpanel{position:absolute;top:calc(100% + 6px);left:0;width:min(300px,86vw);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:14px;z-index:20;display:grid;gap:10px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-size:1.2rem;cursor:pointer;line-height:1}
+.stepper output{min-width:1.5ch;text-align:center;font-weight:600}
+.dests{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:14px}
+.dest{border:1px solid var(--line);background:var(--surface);border-radius:14px;overflow:hidden;text-align:left;cursor:pointer;padding:0;box-shadow:var(--shadow)}
+.dest .art{height:96px}
+.dest .art svg{width:100%;height:100%;display:block}
+.dest div.t{padding:10px 14px}
+.dest b{display:block;font:600 1.05rem var(--head)}
+/* results */
+.sumbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;margin-bottom:18px}
+.layout{display:grid;grid-template-columns:260px 1fr;gap:22px;align-items:start}
+.filters{padding:16px;display:grid;gap:16px}
+.filters>summary{font:600 1.1rem var(--head);cursor:pointer}
+.filters fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}
+.filters label.opt{display:flex;align-items:center;gap:10px;min-height:32px;cursor:pointer}
+.filters input[type=checkbox],.filters input[type=radio]{width:18px;height:18px;accent-color:var(--accent)}
+.filters input[type=range]{width:100%;accent-color:var(--accent)}
+.filters details.more summary{cursor:pointer;color:var(--accent);font-weight:600;margin-bottom:6px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.head select{width:auto;min-width:190px}
+.list{display:grid;gap:14px}
+.hc{display:grid;grid-template-columns:230px 1fr 210px;overflow:hidden}
+.hc .art{min-height:190px}
+.art svg{width:100%;height:100%;display:block}
+.hc .mid{padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
+.hc .mid h3 button{all:unset;cursor:pointer}
+.hc .mid h3 button:hover{text-decoration:underline}
+.hc .mid h3 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.rate{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hc .buy{padding:16px;border-left:1px solid var(--line);display:grid;gap:4px;align-content:center;justify-items:end;text-align:right}
+.total{font:700 1.6rem var(--head)}
+.small{font-size:.85rem;color:var(--muted)}
+.empty{padding:32px;text-align:center;display:grid;gap:12px;justify-items:center}
+/* hotel */
+.hlayout{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start}
+.gallery{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:repeat(3,70px);gap:8px;border-radius:14px;overflow:hidden;margin-bottom:16px}
+.gallery .g1{grid-row:1/4}
+.gallery>div{min-height:0}
+.title-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:6px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 16px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+.panel{display:grid;gap:16px}
+.box{padding:16px 18px;display:grid;gap:8px}
+.pcard{padding:18px;display:grid;gap:8px;position:sticky;top:16px}
+.room{padding:16px;display:grid;gap:12px}
+.room .rh{display:grid;grid-template-columns:150px 1fr;gap:14px}
+.room .rh .art{border-radius:10px;overflow:hidden;min-height:100px}
+.opt-row{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.opt-row .p{text-align:right}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:110px 1fr 36px;gap:10px;align-items:center;font-size:.92rem}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--accent)}
+/* checkout */
+.clayout{display:grid;grid-template-columns:1fr 340px;gap:22px;align-items:start}
+.form{padding:20px;display:grid;gap:16px}
+.field{display:grid;gap:4px}
+.field label{font-size:.9rem;font-weight:600}
+.field input[aria-invalid=true]{border-color:var(--err)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pay{display:grid;gap:10px}
+.pay label.choice{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
+.pay label.choice:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.pay input[type=radio],.agree input{width:18px;height:18px;margin-top:3px;accent-color:var(--accent)}
+.agree{display:flex;gap:10px;align-items:flex-start}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:.9rem}
+.sum{padding:18px;display:grid;gap:10px;position:sticky;top:16px}
+.sname{font:600 1.1rem var(--head)}
+dl.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;font-size:.95rem}
+dl.kv dt{color:var(--muted)}
+dl.kv dd{margin:0;text-align:right;font-weight:500}
+dl.price{border-top:1px solid var(--line);padding-top:10px}
+dl.kv .tot{font:700 1.2rem var(--head);color:var(--ink)}
+.ok{display:grid;gap:14px;justify-items:start;padding:24px}
+.ok .tick{width:52px;height:52px;border-radius:50%;background:var(--good-soft);color:var(--good);display:grid;place-items:center}
+.ok .tick svg{width:26px;height:26px}
+.ref{font:700 1.3rem var(--head);letter-spacing:1px;background:var(--surface-2);padding:6px 12px;border-radius:8px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;padding-block:20px}
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;max-width:90vw}
+@media (max-width:980px){
+  .search{grid-template-columns:1fr 1fr}
+  .search .f:first-child,.search button.btn{grid-column:1/-1}
+  .layout,.hlayout,.clayout{grid-template-columns:1fr}
+  .pcard,.sum{position:static}
+}
+@media (max-width:640px){
+  .hc{grid-template-columns:1fr}
+  .hc .art{min-height:150px;height:150px}
+  .hc .buy{border-left:0;border-top:1px solid var(--line);justify-items:start;text-align:left}
+  .search{grid-template-columns:1fr}
+  .room .rh{grid-template-columns:1fr}
+  .opt-row{grid-template-columns:1fr}
+  .opt-row .p{text-align:left}
+  .gallery{grid-template-rows:repeat(3,52px)}
+  .row2{grid-template-columns:1fr}
+  .bar{grid-template-columns:90px 1fr 36px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+
+<header class="top"><div class="wrap">
+  <button class="brand" data-act="home" aria-label="Stayly home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><path d="M7 21V12m0 6h18v3M25 18v-3a3 3 0 0 0-3-3h-8v6" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Stayly
+  </button>
+  <nav class="util" aria-label="Account"><button class="link" data-act="stub">Help</button><button class="link" data-act="stub">Sign in</button></nav>
+</div></header>
+<div class="wrap"><nav id="steps" aria-label="Booking progress" hidden></nav></div>
+<main id="app" class="wrap" tabindex="-1"></main>
+<footer><div class="wrap">Student concept prototype for a Human–Computer Interaction course. Hotels, prices and reviews are sample data. No booking or payment is processed.</div></footer>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const parse=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const fmt=s=>parse(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const fmtLong=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FEE=.15;
+
+const CITIES={
+ 'Dubai':{f:1,areas:['Dubai Marina','Downtown Dubai','Jumeirah','Deira','Al Barsha','Business Bay'],hue:200},
+ 'Abu Dhabi':{f:.9,areas:['Corniche','Yas Island','Saadiyat Island','Al Maryah Island','Khalidiyah','Al Reem Island'],hue:30},
+ 'Riyadh':{f:.85,areas:['Olaya','Al Malqa','Financial District','Diplomatic Quarter','Al Nakheel','Al Wurud'],hue:20},
+ 'Doha':{f:.95,areas:['West Bay','The Pearl','Msheireb','Corniche','Lusail','Souq Waqif'],hue:260},
+ 'Manama':{f:.7,areas:['Seef','Diplomatic Area','Juffair','Bahrain Bay','Adliya','Amwaj Islands'],hue:160}
+};
+const TPL=[
+ {id:1,name:'Crest Resort',stars:5,rate:320,score:9.2,reviews:2341,am:['wifi','pool','breakfast','gym'],cancel:true,hue:190},
+ {id:2,name:'Lantern Hotel',stars:4,rate:180,score:8.8,reviews:1180,am:['wifi','pool','breakfast'],cancel:true,hue:30},
+ {id:3,name:'Palm Shore Beach Hotel',stars:5,rate:450,score:9.0,reviews:3012,am:['wifi','pool','breakfast','parking','gym'],cancel:true,hue:215},
+ {id:4,name:'Creek Garden Inn',stars:3,rate:95,score:8.1,reviews:640,am:['wifi','parking'],cancel:false,hue:140},
+ {id:5,name:'Harbour Boutique Stay',stars:4,rate:140,score:8.6,reviews:905,am:['wifi','breakfast','gym'],cancel:true,hue:330},
+ {id:6,name:'Desert Rose Suites',stars:4,rate:210,score:8.9,reviews:1522,am:['wifi','pool','parking'],cancel:false,hue:15}
+];
+const AM={wifi:'Free WiFi',pool:'Pool',breakfast:'Breakfast included',parking:'Parking',gym:'Gym'};
+const ROOMS=[
+ {id:'std',name:'Standard Room',beds:'1 king bed',cap:2,size:28,view:'City view',m:1},
+ {id:'dlx',name:'Deluxe Room',beds:'2 single beds',cap:2,size:34,view:'Sea view',m:1.19},
+ {id:'fam',name:'Family Room',beds:'1 king bed and 2 single beds',cap:4,size:46,view:'Family friendly',m:1.55}
+];
+
+const today=new Date();
+const S={city:'Dubai',in:iso(addDays(today,14)),out:iso(addDays(today,17)),adults:2,kids:0,rooms:1,
+ maxPrice:500,minStars:0,am:[],free:false,sort:'rec',hotel:null,tab:'overview',room:null,rate:null,
+ guest:{name:'',email:'',phone:'',notes:''},pay:'card',ref:''};
+
+const DUBAI={1:'Address Beach Resort',2:'Rove Downtown Dubai',3:'Jumeirah Beach Hotel'};
+const hotels=()=>{const c=CITIES[S.city];return TPL.map((t,i)=>Object.assign({},t,{name:(S.city==='Dubai'&&DUBAI[t.id])||t.name,area:c.areas[i],rate:Math.round(t.rate*c.f/5)*5}))};
+const curHotel=()=>hotels().find(h=>h.id===S.hotel);
+const nightsOf=()=>Math.max(1,Math.round((parse(S.out)-parse(S.in))/864e5));
+const nightly=(h,r,type)=>Math.round(h.rate*r.m*(type==='nr'&&h.cancel?.9:1));
+const quote=(h,r,type)=>{const n=nightsOf(),per=nightly(h,r,type),sub=per*n*S.rooms,fees=Math.round(sub*FEE);return{n:n,per:per,sub:sub,fees:fees,total:sub+fees}};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const guestsText=()=>plural(S.adults,'adult')+(S.kids?', '+plural(S.kids,'child').replace('childs','children'):'')+' · '+plural(S.rooms,'room');
+const fits=r=>S.adults+S.kids<=r.cap*S.rooms;
+const word=s=>s>=9?'Excellent':s>=8.5?'Very good':'Good';
+const policy=(h,type)=>(type==='flex'&&h.cancel)?'Free cancellation until '+fmtLong(addDays(parse(S.in),-2))+'. After that, the first night is charged.':'Non-refundable. No refund if you cancel or change your dates.';
+
+let uid=0;
+function art(hue,seed,label){
+  const id='g'+(uid++);let b='';
+  for(let i=0;i<6;i++){const h=50+((seed*37+i*53)%70);b+='<rect x="'+(18+i*50)+'" y="'+(150-h)+'" width="36" height="'+h+'" rx="2"/>'}
+  return '<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+esc(label)+'"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl('+hue+',70%,78%)"/><stop offset="1" stop-color="hsl('+((hue+30)%360)+',80%,92%)"/></linearGradient></defs><rect width="320" height="200" fill="url(#'+id+')"/><circle cx="'+(230+(seed*7)%50)+'" cy="52" r="20" fill="hsl('+((hue+160)%360)+',90%,72%)"/><g fill="hsl('+hue+',45%,24%)">'+b+'</g><rect y="150" width="320" height="50" fill="hsl('+hue+',55%,36%)"/></svg>';
+}
+
+const app=$('#app');
+const VIEWS={home:1,results:1,hotel:1,details:1,payment:1,confirmed:1};
+const FLOW={hotel:1,details:2,payment:3,confirmed:4};
+
+function go(v){if(location.hash.slice(1)===v)render();else location.hash=v}
+function guard(v){
+  if(!VIEWS[v])return'home';
+  if(v==='hotel'&&!S.hotel)return'results';
+  if((v==='details'||v==='payment')&&!(S.hotel&&S.room))return S.hotel?'hotel':'home';
+  if(v==='payment'&&!S.guest.email)return'details';
+  if(v==='confirmed'&&!S.ref)return'home';
+  return v;
+}
+function steps(cur){
+  const el=$('#steps');
+  if(!cur){el.hidden=true;el.innerHTML='';return}
+  el.hidden=false;
+  el.innerHTML='<ol>'+['Room','Details','Payment','Confirm'].map((t,i)=>{
+    const n=i+1,c=n<cur?'done':n===cur?'now':'';
+    return '<li class="'+c+'"'+(n===cur?' aria-current="step"':'')+'><span class="dot">'+((n<cur||cur===4&&n===4)?CHECK:n)+'</span><span>'+t+'</span></li>';
+  }).join('')+'</ol>';
+}
+function render(){
+  let v=location.hash.slice(1)||'home';
+  const g=guard(v);
+  if(g!==v){history.replaceState(null,'','#'+g);v=g}
+  steps(FLOW[v]);
+  app.innerHTML=({home:home,results:results,hotel:hotel,details:details,payment:payment,confirmed:confirmed})[v]();
+  if(v==='results')renderList();
+  window.scrollTo(0,0);
+  const f=app.querySelector('[data-focus]');if(f){f.setAttribute('tabindex','-1');f.focus({preventScroll:true})}
+}
+window.addEventListener('hashchange',render);
+
+/* ---------- views ---------- */
+function stepperRow(label,f,min,max){
+  return '<div class="srow"><span>'+label+'</span><div class="stepper"><button type="button" data-act="step" data-f="'+f+'" data-d="-1" aria-label="Fewer '+label.toLowerCase()+'">−</button><output id="o-'+f+'">'+S[f]+'</output><button type="button" data-act="step" data-f="'+f+'" data-d="1" aria-label="More '+label.toLowerCase()+'">+</button></div></div>';
+}
+function home(){
+  const mn=iso(today);
+  return '<section class="hero"><h1 data-focus>Find a stay and see the full price</h1><p class="lead">Totals include taxes and fees. Every rate shows its cancellation terms before you book.</p>'+
+  '<form id="search" class="search card" novalidate>'+
+   '<label class="f"><span>Destination</span><input id="dest" list="cities" value="'+esc(S.city)+'" autocomplete="off" placeholder="City"></label>'+
+   '<datalist id="cities">'+Object.keys(CITIES).map(c=>'<option value="'+c+'">').join('')+'</datalist>'+
+   '<label class="f"><span>Check-in</span><input type="date" id="din" min="'+mn+'" value="'+S.in+'"></label>'+
+   '<label class="f"><span>Check-out</span><input type="date" id="dout" min="'+mn+'" value="'+S.out+'"></label>'+
+   '<div class="f"><span id="glabel">Guests</span><button type="button" class="gbtn" id="gbtn" aria-expanded="false" aria-controls="gpanel" aria-labelledby="glabel gbtn" data-act="guests">'+guestsText()+'</button>'+
+    '<div class="gpanel" id="gpanel" hidden>'+stepperRow('Adults','adults')+stepperRow('Children','kids')+stepperRow('Rooms','rooms')+'<button type="button" class="btn ghost" data-act="guests">Done</button></div></div>'+
+   '<button class="btn" type="submit">Search stays</button>'+
+   '<p class="err" id="serr" role="alert"></p>'+
+  '</form></section>'+
+  '<h2>Popular destinations</h2><div class="dests">'+Object.keys(CITIES).map((c,i)=>{const d=CITIES[c];return '<button class="dest" data-act="city" data-city="'+c+'"><div class="art">'+art(d.hue,i+2,c+' skyline illustration')+'</div><div class="t"><b>'+c+'</b><span class="small">from '+money(Math.round(95*d.f/5)*5)+' per night</span></div></button>'}).join('')+'</div>';
+}
+function results(){
+  const dn=nightsOf();
+  return '<div class="card sumbar"><div><b>'+esc(S.city)+'</b> · '+fmt(S.in)+' – '+fmt(S.out)+' ('+plural(dn,'night')+') · '+guestsText()+'</div><button class="btn ghost" data-act="home">Change</button></div>'+
+  '<div class="layout"><details class="card filters" id="fbox"'+(window.matchMedia('(max-width:980px)').matches?'':' open')+'><summary>Filters</summary>'+
+   '<div class="fgroup"><label for="price">Max price per night: <b id="pv">'+money(S.maxPrice)+'</b></label><input type="range" id="price" min="50" max="500" step="10" value="'+S.maxPrice+'"></div>'+
+   '<fieldset><legend>Star rating</legend>'+[[0,'Any'],[3,'3 stars and up'],[4,'4 stars and up'],[5,'5 stars']].map(a=>'<label class="opt"><input type="radio" name="stars" value="'+a[0]+'"'+(S.minStars===a[0]?' checked':'')+'>'+a[1]+'</label>').join('')+'</fieldset>'+
+   '<fieldset><legend>Popular</legend><label class="opt"><input type="checkbox" id="free"'+(S.free?' checked':'')+'>Free cancellation</label>'+['wifi','pool','breakfast'].map(k=>'<label class="opt"><input type="checkbox" name="am" value="'+k+'"'+(S.am.includes(k)?' checked':'')+'>'+AM[k]+'</label>').join('')+'</fieldset>'+
+   '<details class="more"><summary>More filters</summary><fieldset>'+['parking','gym'].map(k=>'<label class="opt"><input type="checkbox" name="am" value="'+k+'"'+(S.am.includes(k)?' checked':'')+'>'+AM[k]+'</label>').join('')+'</fieldset></details>'+
+   '<button class="btn ghost" type="button" data-act="reset">Reset filters</button></details>'+
+  '<section><div class="head"><h1 id="count" data-focus aria-live="polite" style="font-size:1.5rem"></h1><label class="small">Sort by <select id="sort" style="margin-left:6px">'+[['rec','Recommended'],['price','Price: low to high'],['rating','Guest rating']].map(a=>'<option value="'+a[0]+'"'+(S.sort===a[0]?' selected':'')+'>'+a[1]+'</option>').join('')+'</select></label></div><div class="list" id="list"></div></section></div>';
+}
+function filtered(){
+  let l=hotels().filter(h=>h.rate<=S.maxPrice&&h.stars>=S.minStars&&(!S.free||h.cancel)&&S.am.every(a=>h.am.includes(a)));
+  if(S.sort==='price')l.sort((a,b)=>a.rate-b.rate);
+  if(S.sort==='rating')l.sort((a,b)=>b.score-a.score);
+  return l;
+}
+function renderList(){
+  const l=filtered(),dn=nightsOf();
+  $('#count').textContent=plural(l.length,'stay')+' in '+S.city;
+  $('#list').innerHTML=l.length?l.map(h=>{
+    const q=quote(h,ROOMS[0],h.cancel?'flex':'nr');
+    return '<article class="card hc"><div class="art">'+art(h.hue,h.id,'Illustration of '+h.name)+'</div><div class="mid"><h3><button data-act="hotel" data-id="'+h.id+'">'+esc(h.name)+'</button></h3>'+
+     '<div class="rate"><span class="stars" role="img" aria-label="'+h.stars+' star hotel">'+'★'.repeat(h.stars)+'</span><span class="small">'+esc(h.area)+'</span></div>'+
+     '<div class="rate"><span class="score">'+h.score+'</span><span><b>'+word(h.score)+'</b> <span class="small">'+h.reviews.toLocaleString('en-US')+' reviews</span></span></div>'+
+     '<div class="chips">'+h.am.slice(0,4).map(a=>'<span class="chip">'+AM[a]+'</span>').join('')+'</div>'+
+     (h.cancel?'<span class="badge good">'+CHECK+'Free cancellation</span>':'<span class="badge warn">Non-refundable rates</span>')+'</div>'+
+     '<div class="buy"><span class="small">Standard room, '+money(q.per)+' per night</span><span class="total">'+money(q.total)+'</span><span class="small">total for '+plural(dn,'night')+', taxes and fees included</span><button class="btn" data-act="hotel" data-id="'+h.id+'" aria-label="See rooms at '+esc(h.name)+'">See rooms</button></div></article>';
+  }).join(''):'<div class="card empty"><h2>No stays match these filters</h2><p class="muted">Try a higher price or fewer amenities.</p><button class="btn" data-act="reset">Reset filters</button></div>';
+}
+function roomsPanel(h){
+  return '<div class="panel">'+ROOMS.map(r=>{
+    const ok=fits(r),opts=h.cancel?['flex','nr']:['nr'];
+    return '<div class="card room"><div class="rh"><div class="art">'+art(h.hue,h.id+r.m*10,r.name+' illustration')+'</div><div><h3>'+r.name+'</h3><p class="muted">'+r.beds+' · sleeps '+r.cap+' · '+r.size+' m² · '+r.view+'</p><div class="chips" style="margin-top:8px"><span class="chip">Free WiFi</span><span class="chip">Air conditioning</span></div>'+(!ok?'<p class="err" style="margin-top:8px">Sleeps '+(r.cap*S.rooms)+'. Your group of '+(S.adults+S.kids)+' needs a bigger room.</p>':'')+'</div></div>'+
+    opts.map(t=>{const q=quote(h,r,t);return '<div class="opt-row"><div><b>'+(t==='flex'?'Free cancellation':'Non-refundable')+'</b><p class="small">'+esc(policy(h,t))+'</p></div><div class="p"><div class="total" style="font-size:1.3rem">'+money(q.total)+'</div><div class="small">'+money(q.per)+' per night · taxes and fees included</div></div><button class="btn" data-act="choose" data-room="'+r.id+'" data-rate="'+t+'"'+(ok?'':' disabled')+' aria-label="Select '+r.name+', '+(t==='flex'?'free cancellation':'non-refundable')+'">Select</button></div>'}).join('')+'</div>';
+  }).join('')+'</div>';
+}
+function tabPanel(h){
+  const nn=['Cleanliness','Location','Staff','Value'],off=[.2,-.1,.1,-.3];
+  if(S.tab==='rooms')return roomsPanel(h);
+  if(S.tab==='location')return '<div class="panel"><div class="card box"><h3>'+esc(h.area)+', '+esc(S.city)+'</h3><p class="muted">Approximate sample distances for this prototype.</p><dl class="kv"><dt>Nearest metro</dt><dd>'+(3+h.id%5)+' min walk</dd><dt>Airport</dt><dd>'+(15+(h.id*5)%25)+' min by car</dd><dt>City centre</dt><dd>'+(5+(h.id*3)%15)+' min by car</dd></dl></div></div>';
+  if(S.tab==='reviews')return '<div class="panel"><div class="card box"><div class="rate"><span class="score">'+h.score+'</span><b>'+word(h.score)+'</b><span class="small">'+h.reviews.toLocaleString('en-US')+' reviews</span></div><div class="bars">'+nn.map((n,i)=>{const v=Math.min(10,h.score+off[i]);return '<div class="bar"><span>'+n+'</span><i><b style="width:'+v*10+'%"></b></i><span>'+v.toFixed(1)+'</span></div>'}).join('')+'</div></div>'+
+   [['Layla','Clean room, a quiet floor and a very easy check-in.'],['Omar','Good value for the location. Breakfast had plenty of choice.'],['Priya','Staff changed our room quickly and without any fuss.']].map(r=>'<div class="card box"><b>'+r[0]+'</b><p>'+r[1]+'</p></div>').join('')+'<p class="small">Sample reviews written for this prototype.</p></div>';
+  return '<div class="panel"><div class="card box"><h3>About this stay</h3><p>'+esc(h.name)+' is in '+esc(h.area)+', '+esc(S.city)+'. It offers '+h.stars+'-star comfort with '+h.am.map(a=>AM[a].toLowerCase()).join(', ')+'.</p></div>'+
+   '<div class="card box"><h3>Amenities</h3><div class="chips">'+h.am.map(a=>'<span class="chip">'+AM[a]+'</span>').join('')+'</div></div>'+
+   '<div class="card box"><h3>Policies at a glance</h3><dl class="kv"><dt>Check-in</dt><dd>From 15:00</dd><dt>Check-out</dt><dd>Until 12:00</dd><dt>Cancellation</dt><dd>'+(h.cancel?'Free until 2 days before arrival':'Non-refundable')+'</dd><dt>Taxes and fees</dt><dd>Included in every total</dd></dl></div></div>';
+}
+function hotel(){
+  const h=curHotel(),q=quote(h,ROOMS[0],h.cancel?'flex':'nr');
+  return '<button class="back" data-act="toresults">← Back to results</button>'+
+  '<div class="card sumbar"><div>'+fmt(S.in)+' – '+fmt(S.out)+' ('+plural(nightsOf(),'night')+') · '+guestsText()+'</div><button class="btn ghost" data-act="home">Change</button></div>'+
+  '<div class="hlayout"><div><div class="gallery"><div class="g1 art">'+art(h.hue,h.id,'Illustration of '+h.name)+'</div><div class="art">'+art(h.hue+20,h.id+1,'Lobby illustration')+'</div><div class="art">'+art(h.hue+40,h.id+2,'Pool illustration')+'</div><div class="art">'+art(h.hue+60,h.id+3,'Room illustration')+'</div></div>'+
+  '<div class="title-row"><div><h1 data-focus style="font-size:1.9rem">'+esc(h.name)+'</h1><div class="rate"><span class="stars" role="img" aria-label="'+h.stars+' star hotel">'+'★'.repeat(h.stars)+'</span><span class="muted">'+esc(h.area)+', '+esc(S.city)+'</span></div></div><div class="rate"><span class="score">'+h.score+'</span><span><b>'+word(h.score)+'</b><br><span class="small">'+h.reviews.toLocaleString('en-US')+' reviews</span></span></div></div>'+
+  '<div class="tabs" role="tablist" id="tabs">'+[['overview','Overview'],['rooms','Rooms'],['location','Location'],['reviews','Reviews']].map(t=>'<button role="tab" id="t-'+t[0]+'" aria-selected="'+(S.tab===t[0])+'" data-act="tab" data-tab="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+
+  '<div role="tabpanel" aria-labelledby="t-'+S.tab+'">'+tabPanel(h)+'</div></div>'+
+  '<aside class="card pcard"><span class="small">Standard room</span><span class="total">'+money(q.total)+'</span><span class="small">total for '+plural(q.n,'night')+', taxes and fees included ('+money(q.per)+' per night)</span>'+(h.cancel?'<span class="badge good">'+CHECK+'Free cancellation</span>':'<span class="badge warn">Non-refundable rates</span>')+'<button class="btn" data-act="tab" data-tab="rooms" data-scroll="1">Choose room</button></aside></div>';
+}
+function summary(){
+  const h=curHotel(),r=ROOMS.find(x=>x.id===S.room),q=quote(h,r,S.rate);
+  return '<aside class="card sum" id="sum" aria-label="Booking summary"><h2>Your booking</h2><div><p class="sname">'+esc(h.name)+'</p><p class="muted">'+esc(h.area)+', '+esc(S.city)+'</p></div>'+
+   '<dl class="kv"><dt>Check-in</dt><dd>'+fmt(S.in)+', from 15:00</dd><dt>Check-out</dt><dd>'+fmt(S.out)+', until 12:00</dd><dt>Stay</dt><dd>'+plural(q.n,'night')+'</dd><dt>Guests</dt><dd>'+guestsText()+'</dd><dt>Room</dt><dd>'+r.name+'</dd></dl>'+
+   '<dl class="kv price"><dt>'+q.n+' × '+money(q.per)+(S.rooms>1?' × '+S.rooms+' rooms':'')+'</dt><dd>'+money(q.sub)+'</dd><dt>Taxes and fees (15%)</dt><dd>'+money(q.fees)+'</dd><dt class="tot">Total</dt><dd class="tot">'+money(q.total)+'</dd></dl>'+
+   (S.rate==='flex'?'<span class="badge good">'+CHECK+'Free cancellation</span>':'<span class="badge warn">Non-refundable</span>')+'<p class="small">'+esc(policy(h,S.rate))+'</p></aside>';
+}
+function details(){
+  const g=S.guest;
+  return '<button class="back" data-act="tohotel">← Back to rooms</button><div class="clayout"><form id="dform" class="card form" novalidate><h1 data-focus style="font-size:1.6rem">Your details</h1>'+
+   '<div class="field"><label for="gname">Full name</label><input id="gname" autocomplete="name" value="'+esc(g.name)+'" aria-describedby="e-name"><p class="err" id="e-name"></p></div>'+
+   '<div class="field"><label for="gemail">Email</label><input id="gemail" type="email" autocomplete="email" value="'+esc(g.email)+'" aria-describedby="e-email"><p class="err" id="e-email"></p></div>'+
+   '<div class="field"><label for="gphone">Phone (optional)</label><input id="gphone" type="tel" autocomplete="tel" value="'+esc(g.phone)+'"></div>'+
+   '<div class="field"><label for="gnotes">Special requests (optional)</label><textarea id="gnotes" rows="3">'+esc(g.notes)+'</textarea></div>'+
+   '<button class="btn" type="submit">Continue to payment</button></form>'+summary()+'</div>';
+}
+function payment(){
+  const h=curHotel(),q=quote(h,ROOMS.find(x=>x.id===S.room),S.rate);
+  return '<button class="back" data-act="todetails">← Back to details</button><div class="clayout"><form id="pform" class="card form" novalidate><h1 data-focus style="font-size:1.6rem">Payment</h1>'+
+   '<div class="note">Prototype only. Please do not enter real card details. Nothing is sent or stored.</div>'+
+   '<fieldset class="pay" style="border:0;padding:0;margin:0"><legend>How would you like to pay?</legend>'+
+    '<label class="choice"><input type="radio" name="pay" value="card"'+(S.pay==='card'?' checked':'')+'><span><b>Pay now by card (demo)</b><br><span class="small">The full total of '+money(q.total)+' is shown here, with no extra fees at the next step.</span></span></label>'+
+    '<label class="choice"><input type="radio" name="pay" value="hotel"'+(S.pay==='hotel'?' checked':'')+'><span><b>Pay at the property</b><br><span class="small">Pay '+money(q.total)+' when you arrive.</span></span></label></fieldset>'+
+   '<div id="cardbox" class="pay"'+(S.pay==='card'?'':' hidden')+'><div class="field"><label for="cname">Name on card</label><input id="cname" autocomplete="off" placeholder="Sample name"></div><div class="field"><label for="cnum">Card number</label><input id="cnum" inputmode="numeric" autocomplete="off" placeholder="Sample number"></div><div class="row2"><div class="field"><label for="cexp">Expiry</label><input id="cexp" autocomplete="off" placeholder="MM/YY"></div><div class="field"><label for="ccvc">CVC</label><input id="ccvc" autocomplete="off" placeholder="123"></div></div><p class="small">Card fields are optional in this prototype.</p></div>'+
+   '<div class="card box" style="box-shadow:none"><h3>Cancellation policy</h3><p>'+esc(policy(h,S.rate))+'</p></div>'+
+   '<label class="agree"><input type="checkbox" id="agree"><span>I have read the cancellation policy and the total price.</span></label><p class="err" id="e-agree" role="alert"></p>'+
+   '<button class="btn" type="submit">Confirm booking · '+money(q.total)+'</button></form>'+summary()+'</div>';
+}
+function confirmed(){
+  const g=S.guest;
+  return '<div class="card ok"><div class="tick">'+CHECK+'</div><h1 data-focus style="font-size:1.8rem">Your booking is confirmed</h1><p class="muted">Confirmation for '+esc(g.email)+'. This is a prototype, so no email is sent.</p><p>Booking reference <span class="ref">'+esc(S.ref)+'</span></p>'+
+   '<div class="actions"><button class="btn" data-act="newsearch">Back to homepage</button><button class="btn ghost" data-act="viewbooking">View my booking</button></div></div><div style="margin-top:18px">'+summary().replace('class="card sum"','class="card sum" style="position:static"')+'</div>';
+}
+
+/* ---------- events ---------- */
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true},2600)}
+function readSearch(){const d=$('#din'),o=$('#dout');if(d)S.in=d.value||S.in;if(o)S.out=o.value||S.out}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');
+  if(!t){const p=$('#gpanel');if(p&&!p.hidden&&!e.target.closest('.f'))p.hidden=true,$('#gbtn').setAttribute('aria-expanded','false');return}
+  const a=t.dataset.act;
+  if(a==='home'){readSearch();go('home')}
+  else if(a==='stub')toast('Not part of this prototype');
+  else if(a==='guests'){const p=$('#gpanel'),b=$('#gbtn');p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden))}
+  else if(a==='step'){const f=t.dataset.f,lim={adults:[1,8],kids:[0,6],rooms:[1,4]}[f];S[f]=Math.min(lim[1],Math.max(lim[0],S[f]+Number(t.dataset.d)));$('#o-'+f).textContent=S[f];$('#gbtn').textContent=guestsText()}
+  else if(a==='city'){S.city=t.dataset.city;readSearch();go('results')}
+  else if(a==='reset'){S.maxPrice=500;S.minStars=0;S.am=[];S.free=false;render()}
+  else if(a==='hotel'){S.hotel=Number(t.dataset.id);S.tab='overview';S.room=null;go('hotel')}
+  else if(a==='toresults')go('results');
+  else if(a==='tohotel')go('hotel');
+  else if(a==='todetails')go('details');
+  else if(a==='tab'){S.tab=t.dataset.tab;const h=curHotel();$('[role=tabpanel]').innerHTML=tabPanel(h);$('[role=tabpanel]').setAttribute('aria-labelledby','t-'+S.tab);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.tab)));if(t.dataset.scroll)$('#tabs').scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='choose'){S.room=t.dataset.room;S.rate=t.dataset.rate;go('details')}
+  else if(a==='newsearch'){S.hotel=null;S.room=null;S.ref='';S.guest={name:'',email:'',phone:'',notes:''};go('home')}
+  else if(a==='viewbooking')$('#sum').scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='price'){S.maxPrice=Number(e.target.value);$('#pv').textContent=money(S.maxPrice);renderList()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.name==='stars'){S.minStars=Number(t.value);renderList()}
+  else if(t.id==='free'){S.free=t.checked;renderList()}
+  else if(t.name==='am'){S.am=[...document.querySelectorAll('input[name=am]:checked')].map(i=>i.value);renderList()}
+  else if(t.id==='sort'){S.sort=t.value;renderList()}
+  else if(t.name==='pay'){S.pay=t.value;$('#cardbox').hidden=S.pay!=='card'}
+  else if(t.id==='din'||t.id==='dout')readSearch();
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  const id=e.target.id;
+  if(id==='search'){
+    const name=$('#dest').value.trim().toLowerCase(),city=Object.keys(CITIES).find(c=>c.toLowerCase()===name);
+    readSearch();
+    const err=$('#serr');
+    if(!city){err.textContent='Choose a destination from the list: '+Object.keys(CITIES).join(', ')+'.';$('#dest').focus();return}
+    if(parse(S.out)<=parse(S.in)){err.textContent='Check-out must be after check-in.';$('#dout').focus();return}
+    S.city=city;S.hotel=null;go('results');
+  }else if(id==='dform'){
+    const n=$('#gname').value.trim(),m=$('#gemail').value.trim();
+    let bad=null;
+    $('#e-name').textContent=n?'':'Enter the guest’s full name.';$('#gname').setAttribute('aria-invalid',String(!n));
+    const okm=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m);
+    $('#e-email').textContent=okm?'':'Enter an email address like name@example.com.';$('#gemail').setAttribute('aria-invalid',String(!okm));
+    if(!n)bad=$('#gname');else if(!okm)bad=$('#gemail');
+    if(bad){bad.focus();return}
+    S.guest={name:n,email:m,phone:$('#gphone').value.trim(),notes:$('#gnotes').value.trim()};go('payment');
+  }else if(id==='pform'){
+    if(!$('#agree').checked){$('#e-agree').textContent='Tick the box to confirm you have read the cancellation policy.';$('#agree').focus();return}
+    const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let r='';for(let i=0;i<6;i++)r+=c[Math.floor(Math.random()*c.length)];
+    S.ref='STY-'+r;go('confirmed');
+  }
+});
+render();
+})();
+</script>
